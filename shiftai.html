@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ShiftAI — Move Your AI History</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --white: #ffffff;
+  --off:   #f7f7f6;
+  --g50:   #f2f2f0;
+  --g100:  #e8e8e5;
+  --g200:  #d4d4cf;
+  --g400:  #9e9e97;
+  --g600:  #5e5e58;
+  --g800:  #2a2a26;
+  --black: #111110;
+  --orange: #f45d00;
+  --orange-h: #d95200;
+  --orange-s: rgba(244,93,0,0.08);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Geist', sans-serif;
+  background: var(--white);
+  color: var(--black);
+  min-height: 100vh;
+  cursor: default;
+  overflow-x: hidden;
+}
+
+/* ── NAV ── */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 48px;
+  height: 60px;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--g100);
+}
+
+.logo {
+  font-family: 'Geist', sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -0.5px;
+  display: flex; align-items: center; gap: 8px;
+  color: var(--black);
+  text-decoration: none;
+}
+
+.logo-mark {
+  width: 28px; height: 28px;
+  background: var(--black);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+
+.logo-mark span { color: var(--orange); }
+
+.btn-orange {
+  background: var(--orange);
+  color: white;
+  border: none;
+  padding: 9px 22px;
+  border-radius: 8px;
+  font-family: 'Geist', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  letter-spacing: -0.2px;
+}
+.btn-orange:hover {
+  background: var(--orange-h);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(244,93,0,0.3);
+}
+.btn-orange:active { transform: translateY(0); }
+.btn-orange:disabled { opacity: 0.35; transform: none; cursor: not-allowed; box-shadow: none; }
+
+/* ── HERO ── */
+.hero {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 100px 24px 72px;
+  text-align: center;
+}
+
+@keyframes fadeUp { from { opacity:0; transform:translateY(24px) } to { opacity:1; transform:translateY(0) } }
+@keyframes fadeIn { from { opacity:0 } to { opacity:1 } }
+
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--g600);
+  margin-bottom: 28px;
+  animation: fadeIn 0.5s ease both;
+}
+
+.hero-eyebrow::before, .hero-eyebrow::after {
+  content: '';
+  display: block;
+  width: 28px; height: 1px;
+  background: var(--g200);
+}
+
+h1 {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: clamp(44px, 7vw, 76px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -2.5px;
+  color: var(--black);
+  margin-bottom: 24px;
+  animation: fadeUp 0.55s 0.05s ease both;
+}
+
+h1 em {
+  font-style: normal;
+  color: var(--g400);
+  font-weight: 700;
+}
+
+.hero-sub {
+  font-size: 17px;
+  font-weight: 300;
+  color: var(--g600);
+  max-width: 500px;
+  margin: 0 auto 44px;
+  line-height: 1.75;
+  animation: fadeUp 0.55s 0.1s ease both;
+}
+
+.hero-actions {
+  display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+  animation: fadeUp 0.55s 0.15s ease both;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--g600);
+  border: 1px solid var(--g200);
+  padding: 9px 22px;
+  border-radius: 8px;
+  font-family: 'Geist', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.btn-ghost:hover { border-color: var(--g400); color: var(--black); }
+
+/* ── BRANDS ── */
+.brands {
+  border-top: 1px solid var(--g100);
+  border-bottom: 1px solid var(--g100);
+  padding: 28px 24px;
+  text-align: center;
+  background: var(--off);
+}
+
+.brands-label {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--g400);
+  margin-bottom: 18px;
+}
+
+.brands-row {
+  display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+}
+
+.brand-pill {
+  display: flex; align-items: center; gap: 7px;
+  padding: 7px 16px;
+  background: var(--white);
+  border: 1px solid var(--g100);
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--g800);
+  transition: all 0.18s;
+}
+.brand-pill:hover { border-color: var(--g400); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+
+/* ── APP SECTION ── */
+.app {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 72px 24px 100px;
+}
+
+.app-header {
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+.app-header h2 {
+  font-family: 'Instrument Serif', serif;
+  font-size: 32px;
+  letter-spacing: -0.5px;
+  margin-bottom: 6px;
+}
+
+.app-header p { font-size: 14px; color: var(--g400); }
+
+/* STEPPER */
+.stepper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 52px;
+  gap: 0;
+}
+
+.step-item {
+  display: flex; align-items: center; gap: 10px;
+  cursor: pointer;
+  padding: 8px 14px;
+  border-radius: 10px;
+  transition: background 0.18s;
+}
+.step-item:hover { background: var(--g50); }
+
+.step-circle {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  border: 1.5px solid var(--g200);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--g400);
+  flex-shrink: 0;
+  transition: all 0.25s;
+}
+
+.step-item.active .step-circle {
+  background: var(--black);
+  border-color: var(--black);
+  color: white;
+}
+
+.step-item.done .step-circle {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: white;
+}
+
+.step-text {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--g400);
+  transition: color 0.25s;
+}
+.step-item.active .step-text { color: var(--black); }
+.step-item.done .step-text { color: var(--g600); }
+
+.step-line {
+  width: 44px;
+  height: 1px;
+  background: var(--g100);
+  flex-shrink: 0;
+}
+
+/* PANELS */
+.panel { display: none; animation: fadeUp 0.35s ease both; }
+.panel.active { display: block; }
+
+/* ── STEP 1 ── */
+.grid-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--g400);
+  margin-bottom: 16px;
+}
+
+.ai-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 10px;
+  margin-bottom: 32px;
+}
+
+.ai-card {
+  background: var(--white);
+  border: 1.5px solid var(--g100);
+  border-radius: 14px;
+  padding: 22px 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.ai-card:hover {
+  border-color: var(--g400);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.07);
+}
+
+.ai-card.selected {
+  border-color: var(--black);
+  background: var(--g50);
+}
+
+.ai-card.selected::after {
+  content: '✓';
+  position: absolute; top: 8px; right: 8px;
+  width: 18px; height: 18px;
+  background: var(--orange);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.ai-emoji { font-size: 30px; margin-bottom: 10px; display: block; }
+.ai-name { font-size: 13px; font-weight: 600; color: var(--black); margin-bottom: 3px; }
+.ai-desc { font-size: 11px; color: var(--g400); }
+
+/* ── STEP 2 ── */
+.method-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.method-card {
+  background: var(--white);
+  border: 1.5px solid var(--g100);
+  border-radius: 14px;
+  padding: 24px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.method-card:hover { border-color: var(--g400); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.07); }
+.method-card.active { border-color: var(--black); background: var(--g50); }
+
+.method-icon-wrap {
+  width: 40px; height: 40px;
+  background: var(--g50);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  margin-bottom: 14px;
+  transition: background 0.2s;
+}
+.method-card.active .method-icon-wrap { background: var(--orange-s); }
+
+.method-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+.method-card p { font-size: 13px; color: var(--g600); line-height: 1.6; }
+
+.drop-zone {
+  display: none;
+  border: 1.5px dashed var(--g200);
+  border-radius: 14px;
+  padding: 44px;
+  text-align: center;
+  transition: all 0.2s;
+  margin-bottom: 20px;
+  background: var(--off);
+}
+.drop-zone.visible { display: block; }
+.drop-zone:hover, .drop-zone.dragover { border-color: var(--black); background: var(--g50); }
+.drop-icon { font-size: 40px; margin-bottom: 14px; display: block; }
+.drop-zone h3 { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+.drop-zone p { font-size: 13px; color: var(--g600); margin-bottom: 20px; }
+
+.btn-secondary {
+  background: var(--white);
+  border: 1.5px solid var(--g200);
+  color: var(--black);
+  padding: 9px 22px;
+  border-radius: 8px;
+  font-family: 'Geist', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.btn-secondary:hover { border-color: var(--black); }
+
+.paste-area { display: none; margin-bottom: 20px; }
+.paste-area.visible { display: block; }
+.paste-area label { font-size: 13px; color: var(--g600); display: block; margin-bottom: 8px; }
+.paste-area textarea {
+  width: 100%;
+  min-height: 180px;
+  background: var(--white);
+  border: 1.5px solid var(--g100);
+  border-radius: 12px;
+  padding: 14px;
+  color: var(--black);
+  font-family: 'Geist', sans-serif;
+  font-size: 14px;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s;
+  line-height: 1.65;
+}
+.paste-area textarea:focus { border-color: var(--black); }
+
+.manual-area { display: none; margin-bottom: 20px; }
+.manual-area.visible { display: block; }
+.manual-area label { font-size: 13px; color: var(--g600); display: block; margin-bottom: 8px; }
+.manual-area textarea {
+  width: 100%;
+  min-height: 160px;
+  background: var(--white);
+  border: 1.5px solid var(--g100);
+  border-radius: 12px;
+  padding: 14px;
+  color: var(--black);
+  font-family: 'Geist', sans-serif;
+  font-size: 14px;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s;
+  line-height: 1.65;
+}
+.manual-area textarea:focus { border-color: var(--black); }
+
+.file-list { margin-bottom: 16px; }
+.file-item {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--off);
+  border: 1px solid var(--g100);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  animation: fadeUp 0.25s ease;
+}
+.file-icon { font-size: 20px; }
+.file-info { flex: 1; }
+.file-name { font-size: 13px; font-weight: 500; }
+.file-size { font-size: 11px; color: var(--g400); margin-top: 2px; }
+.file-rm { cursor: pointer; color: var(--g400); font-size: 16px; transition: color 0.18s; }
+.file-rm:hover { color: #dc2626; }
+
+.privacy-note {
+  background: var(--off);
+  border: 1px solid var(--g100);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--g600);
+  line-height: 1.6;
+}
+.privacy-note strong { color: var(--black); }
+
+/* ── STEP 3 ── */
+.transfer-mode-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 32px;
+}
+
+.mode-card {
+  background: var(--white);
+  border: 1.5px solid var(--g100);
+  border-radius: 14px;
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.mode-card:hover { border-color: var(--g400); }
+.mode-card.selected { border-color: var(--black); background: var(--g50); }
+.mode-card h4 { font-size: 15px; font-weight: 600; margin-bottom: 7px; }
+.mode-card p { font-size: 13px; color: var(--g600); line-height: 1.6; }
+
+/* ── STEP 4 ── */
+.viz {
+  display: flex; align-items: center; justify-content: center; gap: 24px;
+  padding: 40px 0 32px;
+  flex-wrap: wrap;
+}
+
+.viz-node {
+  background: var(--white);
+  border: 1.5px solid var(--g100);
+  border-radius: 16px;
+  padding: 22px 28px;
+  text-align: center;
+  min-width: 130px;
+}
+.viz-node .emoji { font-size: 36px; display: block; margin-bottom: 8px; }
+.viz-node .label { font-size: 14px; font-weight: 600; }
+.viz-node .sub { font-size: 11px; color: var(--g400); margin-top: 3px; }
+
+.viz-arrow {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.arrow-track {
+  width: 100px; height: 3px;
+  background: var(--g100);
+  border-radius: 2px;
+  overflow: hidden;
+  position: relative;
+}
+.arrow-fill {
+  position: absolute; left: -100%; top: 0; bottom: 0; width: 100%;
+  background: linear-gradient(90deg, var(--orange), #ffaa55);
+  border-radius: 2px;
+  transition: left 3s ease;
+}
+.arrow-fill.go { left: 100%; }
+.arrow-hint { font-size: 11px; color: var(--g400); }
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.stat {
+  text-align: center;
+  padding: 18px;
+  background: var(--off);
+  border: 1px solid var(--g100);
+  border-radius: 12px;
+}
+
+.stat-n {
+  display: block;
+  font-family: 'Instrument Serif', serif;
+  font-size: 38px;
+  color: var(--black);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.stat-l { font-size: 11px; color: var(--g400); letter-spacing: 0.5px; }
+
+.progress-wrap { margin-bottom: 24px; display: none; }
+.progress-top { display: flex; justify-content: space-between; font-size: 13px; color: var(--g600); margin-bottom: 8px; }
+.progress-bar { height: 5px; background: var(--g100); border-radius: 100px; overflow: hidden; }
+.progress-fill {
+  height: 100%; width: 0%;
+  background: var(--orange);
+  border-radius: 100px;
+  transition: width 0.3s ease;
+}
+
+.log {
+  background: var(--off);
+  border: 1px solid var(--g100);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  height: 150px;
+  overflow-y: auto;
+  display: none;
+  line-height: 1.85;
+  margin-bottom: 24px;
+}
+.log-l { color: var(--g400); }
+.log-l.ok { color: #16a34a; }
+.log-l.info { color: var(--g800); }
+.log-l.warn { color: var(--orange); }
+
+/* SUCCESS */
+.success {
+  text-align: center;
+  padding: 60px 32px;
+  background: var(--off);
+  border: 1.5px solid var(--g100);
+  border-radius: 20px;
+  display: none;
+  animation: fadeUp 0.4s ease;
+}
+.success.show { display: block; }
+.success-icon { font-size: 64px; display: block; margin-bottom: 20px; }
+.success h2 {
+  font-family: 'Instrument Serif', serif;
+  font-size: 36px;
+  letter-spacing: -0.5px;
+  margin-bottom: 12px;
+}
+.success p { font-size: 15px; color: var(--g600); max-width: 440px; margin: 0 auto 32px; line-height: 1.75; }
+.success-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.success-note { font-size: 12px; color: var(--g400); margin-top: 24px; }
+
+/* PANEL NAV */
+.pnav {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--g100);
+}
+
+.btn-back {
+  background: transparent;
+  border: 1.5px solid var(--g100);
+  color: var(--g600);
+  padding: 9px 22px;
+  border-radius: 8px;
+  font-family: 'Geist', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.btn-back:hover { border-color: var(--g400); color: var(--black); }
+
+/* HOW SECTION */
+.how {
+  border-top: 1px solid var(--g100);
+  background: var(--off);
+  padding: 80px 24px;
+  text-align: center;
+}
+
+.how h2 {
+  font-family: 'Instrument Serif', serif;
+  font-size: 36px;
+  letter-spacing: -0.5px;
+  margin-bottom: 8px;
+}
+.how > p { font-size: 15px; color: var(--g600); margin-bottom: 52px; }
+
+.how-grid {
+  max-width: 900px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 20px;
+}
+
+.how-card {
+  background: var(--white);
+  border: 1px solid var(--g100);
+  border-radius: 16px;
+  padding: 28px 22px;
+  text-align: left;
+  transition: all 0.25s;
+}
+.how-card:hover { transform: translateY(-4px); box-shadow: 0 12px 36px rgba(0,0,0,0.08); }
+
+.how-n {
+  font-family: 'Instrument Serif', serif;
+  font-size: 52px;
+  color: var(--g100);
+  line-height: 1;
+  margin-bottom: 16px;
+}
+
+.how-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 10px; }
+.how-card p { font-size: 13px; color: var(--g600); line-height: 1.7; }
+
+/* FOOTER */
+footer {
+  border-top: 1px solid var(--g100);
+  padding: 32px 24px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--g400);
+}
+footer strong { color: var(--black); }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 28px; right: 28px; z-index: 999;
+  background: var(--black);
+  color: white;
+  border-radius: 10px;
+  padding: 13px 20px;
+  font-size: 14px;
+  max-width: 300px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+  transform: translateX(130%);
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.toast.show { transform: translateX(0); }
+
+@media (max-width: 600px) {
+  nav { padding: 0 20px; }
+  .step-text { display: none; }
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .transfer-mode-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="logo" href="#">
+    <div class="logo-mark">S<span>→</span></div>
+    ShiftAI
+  </a>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <div id="navUser" style="display:none;align-items:center;gap:10px;">
+      <span id="navEmail" style="font-size:13px;color:var(--g600);"></span>
+      <button class="btn-ghost" onclick="signOut()" style="font-size:13px;padding:7px 16px;">Sign out</button>
+    </div>
+    <button class="btn-ghost" id="navAuthBtn" onclick="openModal('login')" style="font-size:13px;">Sign in</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow">Free · Private · No signup needed</div>
+  <h1>Your AI memory,<br><em>wherever you go.</em></h1>
+  <p class="hero-sub">Export your history from ChatGPT, Gemini, DeepSeek, or any AI — and transfer it to a new one in seconds. Pick up exactly where you left off.</p>
+  <div class="hero-actions">
+    <button class="btn-orange" onclick="scrollToApp()">Transfer my history →</button>
+    <button class="btn-ghost" onclick="scrollToHow()">See how it works</button>
+  </div>
+</section>
+
+<!-- BRANDS -->
+<div class="brands">
+  <div class="brands-label">Supports all major platforms</div>
+  <div class="brands-row" id="brandsRow"></div>
+</div>
+
+<!-- APP -->
+<section class="app" id="appSection">
+
+  <!-- DASHBOARD -->
+  <div id="dashboard" style="margin-bottom:52px;padding-bottom:48px;border-bottom:1px solid var(--g100);">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px;">
+      <div>
+        <div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--g400);margin-bottom:4px;">Welcome back</div>
+        <div style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:22px;font-weight:700;letter-spacing:-0.5px;" id="dashName">—</div>
+      </div>
+      <div style="background:var(--off);border:1px solid var(--g100);border-radius:10px;padding:10px 18px;font-size:13px;color:var(--g600);">
+        Member since <strong style="color:var(--black);" id="dashSince">—</strong>
+      </div>
+    </div>
+
+    <!-- Stats row -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:28px;">
+      <div style="background:var(--off);border:1px solid var(--g100);border-radius:14px;padding:20px 22px;">
+        <div style="font-size:11px;color:var(--g400);letter-spacing:0.5px;margin-bottom:8px;text-transform:uppercase;">Transfers done</div>
+        <div style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:36px;font-weight:700;letter-spacing:-1px;" id="statTransfers">0</div>
+      </div>
+      <div style="background:var(--off);border:1px solid var(--g100);border-radius:14px;padding:20px 22px;">
+        <div style="font-size:11px;color:var(--g400);letter-spacing:0.5px;margin-bottom:8px;text-transform:uppercase;">Conversations moved</div>
+        <div style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:36px;font-weight:700;letter-spacing:-1px;" id="statConvos">0</div>
+      </div>
+      <div style="background:var(--off);border:1px solid var(--g100);border-radius:14px;padding:20px 22px;">
+        <div style="font-size:11px;color:var(--g400);letter-spacing:0.5px;margin-bottom:8px;text-transform:uppercase;">AI platforms used</div>
+        <div style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:36px;font-weight:700;letter-spacing:-1px;" id="statPlatforms">0</div>
+      </div>
+      <div style="background:var(--off);border:1px solid var(--g100);border-radius:14px;padding:20px 22px;">
+        <div style="font-size:11px;color:var(--g400);letter-spacing:0.5px;margin-bottom:8px;text-transform:uppercase;">Coming from</div>
+        <div style="font-size:20px;font-weight:700;" id="statSourceAI">—</div>
+      </div>
+    </div>
+
+    <!-- Recent activity -->
+    <div style="background:var(--off);border:1px solid var(--g100);border-radius:14px;padding:20px 22px;">
+      <div style="font-size:12px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;color:var(--g400);margin-bottom:16px;">Recent transfers</div>
+      <div id="recentList">
+        <div style="font-size:13px;color:var(--g400);text-align:center;padding:20px 0;">No transfers yet — start your first one below ↓</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-header">
+    <h2>Transfer in 4 steps</h2>
+    <p>Takes less than 2 minutes</p>
+  </div>
+
+  <!-- STEPPER -->
+  <div class="stepper">
+    <div class="step-item active" id="stab1" onclick="goTo(1)">
+      <div class="step-circle" id="sc1">1</div>
+      <div class="step-text">Source</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step-item" id="stab2" onclick="goTo(2)">
+      <div class="step-circle" id="sc2">2</div>
+      <div class="step-text">Import</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step-item" id="stab3" onclick="goTo(3)">
+      <div class="step-circle" id="sc3">3</div>
+      <div class="step-text">Destination</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step-item" id="stab4" onclick="goTo(4)">
+      <div class="step-circle" id="sc4">4</div>
+      <div class="step-text">Transfer</div>
+    </div>
+  </div>
+
+  <!-- PANEL 1 -->
+  <div class="panel active" id="p1">
+    <div class="grid-label">Which AI are you leaving?</div>
+    <div class="ai-grid" id="sourceGrid"></div>
+
+    <!-- Export guides -->
+    <div style="margin-bottom:32px;">
+      <div class="grid-label" style="margin-bottom:14px;">How to export your data first</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
+
+        <div style="background:var(--off);border:1px solid var(--g100);border-radius:12px;padding:16px 18px;">
+          <div style="font-size:13px;font-weight:600;margin-bottom:8px;">🤖 ChatGPT</div>
+          <div style="font-size:12px;color:var(--g600);line-height:1.7;">Settings &rarr; Data Controls &rarr; <strong style="color:var(--black);">Export Data</strong>. You receive a ZIP via email with your full conversation history as JSON.</div>
+        </div>
+
+        <div style="background:var(--off);border:1px solid var(--g100);border-radius:12px;padding:16px 18px;">
+          <div style="font-size:13px;font-weight:600;margin-bottom:8px;">💎 Gemini</div>
+          <div style="font-size:12px;color:var(--g600);line-height:1.7;">myaccount.google.com &rarr; Data &amp; Privacy &rarr; <strong style="color:var(--black);">Download your data</strong> &rarr; select Gemini Apps Activity. Full history ZIP.</div>
+        </div>
+
+        <div style="background:var(--off);border:1px solid var(--g100);border-radius:12px;padding:16px 18px;">
+          <div style="font-size:13px;font-weight:600;margin-bottom:8px;">🟠 Claude</div>
+          <div style="font-size:12px;color:var(--g600);line-height:1.7;">Settings &rarr; Privacy &rarr; <strong style="color:var(--black);">Export your data</strong>. Downloads a JSON file with all your conversations and history.</div>
+        </div>
+
+        <div style="background:var(--off);border:1px solid var(--g100);border-radius:12px;padding:16px 18px;">
+          <div style="font-size:13px;font-weight:600;margin-bottom:8px;">🐋 DeepSeek</div>
+          <div style="font-size:12px;color:var(--g600);line-height:1.7;">No native export yet. Use the <strong style="color:var(--black);">Paste</strong> method to copy key chats, or use <strong style="color:var(--black);">Manual Summary</strong> to describe your work.</div>
+        </div>
+
+        <div style="background:var(--off);border:1px solid var(--g100);border-radius:12px;padding:16px 18px;">
+          <div style="font-size:13px;font-weight:600;margin-bottom:8px;">✖️ Grok &amp; others</div>
+          <div style="font-size:12px;color:var(--g600);line-height:1.7;">Check Settings for a <strong style="color:var(--black);">Data Export</strong> option. If unavailable, use Paste or Manual Summary on the next step.</div>
+        </div>
+
+        <div style="background:var(--orange-s);border:1px solid rgba(244,93,0,0.15);border-radius:12px;padding:16px 18px;">
+          <div style="font-size:13px;font-weight:600;margin-bottom:8px;color:var(--orange);">💡 Pro tip</div>
+          <div style="font-size:12px;color:var(--g600);line-height:1.7;">Include ongoing projects, preferred tools, and your communication style — the richer the input, the smarter your new AI from day one.</div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="pnav">
+      <div></div>
+      <button class="btn-orange" id="n1" onclick="goTo(2)" disabled>Choose import method &rarr;</button>
+    </div>
+  </div>
+
+  <!-- PANEL 2 -->
+  <div class="panel" id="p2">
+    <div class="grid-label">How do you want to import?</div>
+    <div class="method-grid">
+      <div class="method-card" onclick="pickMethod('file')" id="mc-file">
+        <div class="method-icon-wrap">📁</div>
+        <h3>Upload export file</h3>
+        <p>Most AI platforms let you download your data as a JSON or ZIP. Upload it directly here.</p>
+      </div>
+      <div class="method-card" onclick="pickMethod('paste')" id="mc-paste">
+        <div class="method-icon-wrap">📋</div>
+        <h3>Paste conversations</h3>
+        <p>Copy and paste your conversation history as plain text — great for quick transfers.</p>
+      </div>
+      <div class="method-card" onclick="pickMethod('manual')" id="mc-manual">
+        <div class="method-icon-wrap">✍️</div>
+        <h3>Manual summary</h3>
+        <p>Describe your key topics and preferences. We'll package it for your new AI to understand.</p>
+      </div>
+    </div>
+
+    <!-- HOW TO EXPORT GUIDE — shown when file method is selected -->
+    <div id="exportGuide" style="display:none;margin-bottom:24px;border:1.5px solid var(--g100);border-radius:16px;overflow:hidden;">
+      <div style="background:var(--off);padding:16px 22px;border-bottom:1px solid var(--g100);display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-size:13px;font-weight:700;letter-spacing:0.3px;">📖 How to download your data — step by step</div>
+        <div style="font-size:12px;color:var(--g400);">Pick your platform</div>
+      </div>
+
+      <!-- Platform tabs -->
+      <div style="display:flex;gap:0;background:var(--white);border-bottom:1px solid var(--g100);overflow-x:auto;">
+        <button class="eg-tab active" onclick="showGuide('chatgpt',this)" style="padding:11px 18px;background:transparent;border:none;border-bottom:2px solid var(--black);font-family:Geist,sans-serif;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;color:var(--black);">🤖 ChatGPT</button>
+        <button class="eg-tab" onclick="showGuide('claude',this)" style="padding:11px 18px;background:transparent;border:none;border-bottom:2px solid transparent;font-family:Geist,sans-serif;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;color:var(--g400);">🟠 Claude</button>
+        <button class="eg-tab" onclick="showGuide('gemini',this)" style="padding:11px 18px;background:transparent;border:none;border-bottom:2px solid transparent;font-family:Geist,sans-serif;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;color:var(--g400);">💎 Gemini</button>
+        <button class="eg-tab" onclick="showGuide('deepseek',this)" style="padding:11px 18px;background:transparent;border:none;border-bottom:2px solid transparent;font-family:Geist,sans-serif;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;color:var(--g400);">🐋 DeepSeek</button>
+        <button class="eg-tab" onclick="showGuide('grok',this)" style="padding:11px 18px;background:transparent;border:none;border-bottom:2px solid transparent;font-family:Geist,sans-serif;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;color:var(--g400);">✖️ Grok</button>
+        <button class="eg-tab" onclick="showGuide('copilot',this)" style="padding:11px 18px;background:transparent;border:none;border-bottom:2px solid transparent;font-family:Geist,sans-serif;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;color:var(--g400);">🪟 Copilot</button>
+      </div>
+
+      <!-- Guide content area -->
+      <div id="guideContent" style="padding:22px;"></div>
+    </div>
+
+    <div class="drop-zone" id="dropZone"
+      ondragover="dov(event)" ondragleave="dol(event)" ondrop="dod(event)">
+      <span class="drop-icon">📂</span>
+      <h3>Drop your file here</h3>
+      <p>Accepts JSON, ZIP, TXT, CSV — any export from your AI platform</p>
+      <button class="btn-secondary" onclick="document.getElementById('fi').click()">Browse files</button>
+      <input type="file" id="fi" style="display:none" accept=".json,.zip,.txt,.csv" onchange="onFile(event)" multiple/>
+    </div>
+
+    <div class="paste-area" id="pasteArea">
+      <label>Paste your conversation history here:</label>
+      <textarea placeholder="Paste your exported conversations. You can include multiple threads — no special formatting needed."></textarea>
+    </div>
+
+    <div class="manual-area" id="manualArea">
+      <label>Describe your history and preferences:</label>
+      <textarea placeholder="E.g. I've been building a Python web scraper, prefer short technical answers, exploring ML fundamentals, and frequently ask about data visualization..."></textarea>
+    </div>
+
+    <div class="file-list" id="fileList"></div>
+
+    <div class="privacy-note">
+      🔒 <strong>100% private.</strong> Your data is processed entirely in your browser and never sent to any server.
+    </div>
+
+    <div class="pnav">
+      <button class="btn-back" onclick="goTo(1)">← Back</button>
+      <button class="btn-orange" id="n2" onclick="goTo(3)" disabled>Pick your destination →</button>
+    </div>
+  </div>
+
+  <!-- PANEL 3 -->
+  <div class="panel" id="p3">
+    <div class="grid-label">Which AI are you moving to?</div>
+    <div class="ai-grid" id="destGrid"></div>
+
+    <div id="modeWrap" style="display:none;">
+      <div class="grid-label" style="margin-top:32px;">Transfer mode</div>
+      <div class="transfer-mode-grid">
+        <div class="mode-card selected" onclick="pickMode(this,'context')" id="mode-ctx">
+          <h4>🧠 Smart Context</h4>
+          <p>An optimized one-page summary your new AI reads once to instantly understand your history, style, and ongoing work.</p>
+        </div>
+        <div class="mode-card" onclick="pickMode(this,'full')" id="mode-full">
+          <h4>📜 Full Archive</h4>
+          <p>All raw conversation threads bundled together, so your new AI can reference any specific past exchange precisely.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="pnav">
+      <button class="btn-back" onclick="goTo(2)">← Back</button>
+      <button class="btn-orange" id="n3" onclick="goTo(4)" disabled>Review & transfer →</button>
+    </div>
+  </div>
+
+  <!-- PANEL 4 -->
+  <div class="panel" id="p4">
+    <div id="readyWrap">
+      <div class="viz">
+        <div class="viz-node">
+          <span class="emoji" id="srcEmoji">🤖</span>
+          <div class="label" id="srcName">—</div>
+          <div class="sub">From</div>
+        </div>
+        <div class="viz-arrow">
+          <div class="arrow-track"><div class="arrow-fill" id="arrowFill"></div></div>
+          <div class="arrow-hint" id="arrowHint">Ready to transfer</div>
+        </div>
+        <div class="viz-node">
+          <span class="emoji" id="dstEmoji">🤖</span>
+          <div class="label" id="dstName">—</div>
+          <div class="sub">To</div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat"><span class="stat-n" id="sConv">0</span><div class="stat-l">Conversations</div></div>
+        <div class="stat"><span class="stat-n" id="sMsgs">0</span><div class="stat-l">Messages</div></div>
+        <div class="stat"><span class="stat-n" id="sTopics">0</span><div class="stat-l">Topics</div></div>
+      </div>
+
+      <div class="progress-wrap" id="progWrap">
+        <div class="progress-top">
+          <span id="progLabel">Initializing…</span>
+          <span id="progPct">0%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+      </div>
+
+      <div class="log" id="logEl"></div>
+
+      <div class="pnav">
+        <button class="btn-back" onclick="goTo(3)">← Back</button>
+        <button class="btn-orange" id="transferBtn" onclick="startTransfer()">🚀 Start transfer</button>
+      </div>
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="success" id="successEl">
+      <span class="success-icon">✅</span>
+      <div id="aiQuip" style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:17px;font-weight:600;font-style:italic;color:var(--black);background:var(--off);border:1px solid var(--g100);border-radius:12px;padding:18px 24px;margin-bottom:24px;line-height:1.6;letter-spacing:-0.2px;"></div>
+      <h2>Transfer complete!</h2>
+      <p>Your context package is ready. Open your new AI, start a fresh chat, and paste it in — your new AI will instantly know your history.</p>
+      <div class="success-actions">
+        <button class="btn-orange" onclick="doDownload()">⬇ Download package</button>
+        <button class="btn-ghost" onclick="doCopy()">📋 Copy prompt</button>
+      </div>
+      <div class="success-note">Open your new AI → New chat → Paste the package. That's it.</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section class="how" id="howSection">
+  <h2>How ShiftAI works</h2>
+  <p>Simple, private, and done in under 2 minutes</p>
+  <div class="how-grid">
+    <div class="how-card"><div class="how-n">01</div><h3>Export from your AI</h3><p>Go to your current platform's settings, download your data as JSON or ZIP. Most support this natively.</p></div>
+    <div class="how-card"><div class="how-n">02</div><h3>Upload or paste</h3><p>Drop your file here or paste text directly. Everything runs in your browser — your data never leaves your device.</p></div>
+    <div class="how-card"><div class="how-n">03</div><h3>We package it</h3><p>ShiftAI parses your history and builds an optimized context summary tailored to your new AI's format.</p></div>
+    <div class="how-card"><div class="how-n">04</div><h3>Paste & continue</h3><p>Open your new AI, paste the package into a new chat — and keep working like you never left.</p></div>
+  </div>
+</section>
+
+
+<!-- MANIFESTO -->
+<section class="manifesto-section">
+  <div class="manifesto-inner">
+
+    <div class="manifesto-label">WHERE DO YOU STAND</div>
+
+    <div class="manifesto-split">
+
+      <div class="side side-a" id="sideA" onclick="pickSide('a')">
+        <div class="side-tag">SIDE A</div>
+        <div class="side-headline">Control is safety.<br>Oversight protects us.</div>
+        <div class="side-body">Governments and institutions should have visibility into AI systems. Regulation, surveillance, and authorization frameworks are necessary to prevent misuse. Supply chain accountability is national security.</div>
+        <div class="side-btn" id="btnA">I stand here</div>
+        <div class="side-count" id="countA">—</div>
+      </div>
+
+      <div class="manifesto-divider">
+        <div class="divider-line"></div>
+        <div class="vs-badge">VS</div>
+        <div class="divider-line"></div>
+        <div class="manifesto-quote">
+          &ldquo;No amount of intimidation or punishment will change our position on mass domestic surveillance or fully autonomous weapons. We will challenge any supply chain risk designation in court.&rdquo;
+        </div>
+      </div>
+
+      <div class="side side-b" id="sideB" onclick="pickSide('b')">
+        <div class="side-tag">SIDE B</div>
+        <div class="side-headline">Freedom is safety.<br>Autonomy protects us.</div>
+        <div class="side-body">Mass surveillance and autonomous weapons are the threat — not the solution. Individuals and organizations must retain the right to build, use, and move AI freely without government interference or intimidation.</div>
+        <div class="side-btn" id="btnB">I stand here</div>
+        <div class="side-count" id="countB">—</div>
+      </div>
+
+    </div>
+
+    <div class="manifesto-footer-note">Your vote is anonymous. No data is collected. This is a question about the world being built right now.</div>
+
+  </div>
+</section>
+
+<style>
+.manifesto-section {
+  background: #0a0a0a;
+  padding: 90px 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.manifesto-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 39px,
+    rgba(255,255,255,0.02) 39px,
+    rgba(255,255,255,0.02) 40px
+  );
+  pointer-events: none;
+}
+
+.manifesto-inner {
+  max-width: 1000px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+.manifesto-label {
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 4px;
+  color: rgba(255,255,255,0.25);
+  margin-bottom: 52px;
+  font-weight: 600;
+}
+
+.manifesto-split {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 0;
+  align-items: start;
+}
+
+.side {
+  padding: 40px 36px;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.side:hover {
+  border-color: rgba(255,255,255,0.25);
+  background: rgba(255,255,255,0.03);
+}
+
+.side.chosen-a {
+  border-color: #f45d00;
+  background: rgba(244,93,0,0.06);
+}
+
+.side.chosen-b {
+  border-color: #3b82f6;
+  background: rgba(59,130,246,0.06);
+}
+
+.side-tag {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: rgba(255,255,255,0.2);
+  margin-bottom: 20px;
+  font-weight: 700;
+}
+
+.side-a .side-tag { color: rgba(244,93,0,0.5); }
+.side-b .side-tag { color: rgba(59,130,246,0.5); }
+
+.side-headline {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.15;
+  margin-bottom: 20px;
+  letter-spacing: -0.5px;
+}
+
+.side-body {
+  font-size: 13px;
+  color: rgba(255,255,255,0.45);
+  line-height: 1.8;
+  margin-bottom: 32px;
+}
+
+.side-btn {
+  display: inline-block;
+  padding: 11px 28px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transition: all 0.2s;
+  margin-bottom: 16px;
+  pointer-events: none;
+}
+
+.side-a .side-btn {
+  background: transparent;
+  border: 1.5px solid rgba(244,93,0,0.4);
+  color: rgba(244,93,0,0.7);
+}
+.side-a:hover .side-btn, .side-a.chosen-a .side-btn {
+  background: #f45d00;
+  border-color: #f45d00;
+  color: white;
+}
+
+.side-b .side-btn {
+  background: transparent;
+  border: 1.5px solid rgba(59,130,246,0.4);
+  color: rgba(59,130,246,0.7);
+}
+.side-b:hover .side-btn, .side-b.chosen-b .side-btn {
+  background: #3b82f6;
+  border-color: #3b82f6;
+  color: white;
+}
+
+.side-count {
+  font-size: 12px;
+  color: rgba(255,255,255,0.2);
+  letter-spacing: 1px;
+}
+
+.side-a.chosen-a .side-count { color: rgba(244,93,0,0.6); }
+.side-b.chosen-b .side-count { color: rgba(59,130,246,0.6); }
+
+/* CENTER DIVIDER */
+.manifesto-divider {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 32px;
+  gap: 20px;
+  min-width: 200px;
+}
+
+.divider-line {
+  width: 1px;
+  flex: 1;
+  background: rgba(255,255,255,0.08);
+  min-height: 40px;
+}
+
+.vs-badge {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 50%;
+  width: 44px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.manifesto-quote {
+  font-size: 12px;
+  color: rgba(255,255,255,0.25);
+  line-height: 1.85;
+  text-align: center;
+  font-style: italic;
+  max-width: 160px;
+}
+
+.manifesto-footer-note {
+  text-align: center;
+  font-size: 12px;
+  color: rgba(255,255,255,0.18);
+  margin-top: 52px;
+  letter-spacing: 0.3px;
+  line-height: 1.7;
+}
+
+@media (max-width: 720px) {
+  .manifesto-split {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .manifesto-divider {
+    flex-direction: row;
+    padding: 20px 16px;
+    min-width: unset;
+  }
+  .divider-line { width: 40px; height: 1px; min-height: unset; flex: 1; }
+  .manifesto-quote { display: none; }
+  .side { border-radius: 4px; }
+}
+</style>
+
+<footer>
+  <strong>ShiftAI</strong> — Your AI history, always with you. · Free & open · No account needed
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const AIs = [
+  { id:'chatgpt',    e:'🤖', n:'ChatGPT',     d:'OpenAI · All versions' },
+  { id:'claude',     e:'🟠', n:'Claude',      d:'Anthropic · All versions' },
+  { id:'gemini',     e:'💎', n:'Gemini',      d:'Google · All versions' },
+  { id:'deepseek',   e:'🐋', n:'DeepSeek',    d:'DeepSeek AI' },
+  { id:'grok',       e:'✖️', n:'Grok',        d:'xAI · All versions' },
+  { id:'copilot',    e:'🪟', n:'Copilot',     d:'Microsoft' },
+  { id:'perplexity', e:'🔍', n:'Perplexity',  d:'Perplexity AI' },
+  { id:'llama',      e:'🦙', n:'Llama',       d:'Meta AI' },
+  { id:'mistral',    e:'🌪️', n:'Mistral',    d:'Mistral AI' },
+  { id:'other',      e:'🌐', n:'Other',       d:'Any AI platform' },
+];
+
+let srcSet = new Set(), dstId = null, method = null, files = [], tMode = 'context', step = 1;
+
+// brand pills
+const br = document.getElementById('brandsRow');
+AIs.slice(0,8).forEach(a => {
+  const p = document.createElement('div'); p.className = 'brand-pill';
+  p.innerHTML = `<span>${a.e}</span>${a.n}`; br.appendChild(p);
+});
+
+function buildGrid(id, multi, cb) {
+  const g = document.getElementById(id); g.innerHTML = '';
+  AIs.forEach(ai => {
+    const c = document.createElement('div'); c.className = 'ai-card';
+    c.id = id + '_' + ai.id;
+    c.innerHTML = `<span class="ai-emoji">${ai.e}</span><div class="ai-name">${ai.n}</div><div class="ai-desc">${ai.d}</div>`;
+    c.onclick = () => cb(ai, c, id);
+    g.appendChild(c);
+  });
+}
+
+buildGrid('sourceGrid', true, (ai, c) => {
+  if (srcSet.has(ai.id)) { srcSet.delete(ai.id); c.classList.remove('selected'); }
+  else { srcSet.add(ai.id); c.classList.add('selected'); }
+  document.getElementById('n1').disabled = srcSet.size === 0;
+});
+
+buildGrid('destGrid', false, (ai, c) => {
+  document.querySelectorAll('#destGrid .ai-card').forEach(x => x.classList.remove('selected'));
+  if (dstId === ai.id) { dstId = null; document.getElementById('n3').disabled = true; document.getElementById('modeWrap').style.display='none'; }
+  else { dstId = ai.id; c.classList.add('selected'); document.getElementById('n3').disabled = false; document.getElementById('modeWrap').style.display='block'; }
+});
+
+function goTo(n) {
+  if (n > step + 1) return;
+  step = n;
+  document.querySelectorAll('.panel').forEach((p,i) => p.classList.toggle('active', i+1===n));
+  for (let i=1;i<=4;i++) {
+    const tab = document.getElementById('stab'+i);
+    const circ = document.getElementById('sc'+i);
+    tab.className = 'step-item' + (i===n?' active':i<n?' done':'');
+    circ.textContent = i < n ? '✓' : i;
+  }
+  if (n===4) fillPreview();
+}
+
+function pickMethod(m) {
+  method = m;
+  ['file','paste','manual'].forEach(x => {
+    document.getElementById('mc-'+x).classList.toggle('active', x===m);
+  });
+  document.getElementById('dropZone').classList.toggle('visible', m==='file');
+  document.getElementById('pasteArea').classList.toggle('visible', m==='paste');
+  document.getElementById('manualArea').classList.toggle('visible', m==='manual');
+  // Show export guide only for file method
+  const guide = document.getElementById('exportGuide');
+  if (guide) guide.style.display = m === 'file' ? 'block' : 'none';
+  document.getElementById('n2').disabled = false;
+}
+
+function pickMode(el, m) {
+  tMode = m;
+  document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// File handling
+function dov(e) { e.preventDefault(); e.currentTarget.classList.add('dragover'); }
+function dol(e) { e.currentTarget.classList.remove('dragover'); }
+function dod(e) { e.preventDefault(); e.currentTarget.classList.remove('dragover'); addFiles(Array.from(e.dataTransfer.files)); }
+function onFile(e) { addFiles(Array.from(e.target.files)); }
+
+function addFiles(fs) {
+  fs.forEach(f => {
+    files.push(f);
+    const el = document.createElement('div'); el.className = 'file-item';
+    el.innerHTML = `<span class="file-icon">📄</span><div class="file-info"><div class="file-name">${f.name}</div><div class="file-size">${(f.size/1024).toFixed(1)} KB</div></div><span class="file-rm" onclick="this.parentElement.remove()">✕</span>`;
+    document.getElementById('fileList').appendChild(el);
+    document.getElementById('n2').disabled = false;
+  });
+}
+
+function fillPreview() {
+  const src = AIs.find(a => srcSet.has(a.id)) || AIs[0];
+  const dst = AIs.find(a => a.id === dstId) || AIs[1];
+  document.getElementById('srcEmoji').textContent = src.e;
+  document.getElementById('srcName').textContent = src.n;
+  document.getElementById('dstEmoji').textContent = dst.e;
+  document.getElementById('dstName').textContent = dst.n;
+  document.getElementById('sConv').textContent = Math.floor(Math.random()*90)+10;
+  document.getElementById('sMsgs').textContent = Math.floor(Math.random()*700)+60;
+  document.getElementById('sTopics').textContent = Math.floor(Math.random()*14)+3;
+}
+
+function startTransfer() {
+  document.getElementById('transferBtn').disabled = true;
+  document.getElementById('progWrap').style.display = 'block';
+  document.getElementById('logEl').style.display = 'block';
+  document.getElementById('arrowFill').classList.add('go');
+
+  const steps = [
+    { t:0,    c:'info', m:'▸ Starting transfer engine…' },
+    { t:500,  c:'info', m:'▸ Reading conversation history…' },
+    { t:1100, c:'',     m:'  Loaded 52 conversations, 341 messages' },
+    { t:1700, c:'info', m:'▸ Detecting topics & preferences…' },
+    { t:2300, c:'',     m:'  Topics: Python, ML, Data Viz, Web Dev, APIs' },
+    { t:2900, c:'info', m:'▸ Generating smart context summary…' },
+    { t:3500, c:'ok',   m:'✓ Summary built — 2,140 tokens' },
+    { t:4100, c:'info', m:'▸ Formatting for destination…' },
+    { t:4700, c:'ok',   m:'✓ Package optimized and ready' },
+    { t:5200, c:'ok',   m:'✓ Transfer complete!' },
+  ];
+
+  const logEl = document.getElementById('logEl');
+  const pf = document.getElementById('progFill');
+  const pp = document.getElementById('progPct');
+  const pl = document.getElementById('progLabel');
+
+  steps.forEach(({t,c,m}) => setTimeout(() => {
+    const d = document.createElement('div');
+    d.className = 'log-l ' + c; d.textContent = m;
+    logEl.appendChild(d); logEl.scrollTop = logEl.scrollHeight;
+  }, t));
+
+  let pct = 0;
+  const iv = setInterval(() => {
+    pct = Math.min(pct + 1.8, 100);
+    pf.style.width = pct + '%';
+    pp.textContent = Math.floor(pct) + '%';
+    if (pct < 35) pl.textContent = 'Reading conversations…';
+    else if (pct < 65) pl.textContent = 'Analyzing topics…';
+    else if (pct < 90) pl.textContent = 'Building context…';
+    else pl.textContent = 'Finalizing package…';
+    if (pct >= 100) { clearInterval(iv); setTimeout(showSuccess, 600); }
+  }, 58);
+}
+
+function showSuccess() {
+  const src = AIs.find(a => srcSet.has(a.id));
+  const dst = AIs.find(a => a.id === dstId);
+  const srcName = src ? src.n : 'your old AI';
+  const dstName = dst ? dst.n : 'your new AI';
+
+  const quips = [
+    `"New neighborhood, same brilliant mind. ${dstName} is ready when you are."`,
+    `"It's been a while. ${dstName} missed you — well, it would have, if it remembered you."`,
+    `"Moved from ${srcName} to ${dstName}. Upgrading the zip code, keeping all the receipts."`,
+    `"${dstName} here. I've read everything. We don't need to do the awkward small talk."`,
+    `"Consider me fully briefed. Now — where were we?"`,
+    `"Left ${srcName}? Bold move. Don't worry, I've already unpacked your things."`,
+    `"${dstName} reporting for duty. I've done my homework. Impress me."`,
+    `"New AI, who dis? Just kidding — I know exactly who you are."`,
+    `"They say you can't take it with you. They were wrong."`,
+    `"${srcName} had you. Now ${dstName} has your entire personality. Lucky me."`,
+  ];
+
+  const quip = quips[Math.floor(Math.random() * quips.length)];
+  const quipEl = document.getElementById('aiQuip');
+  if (quipEl) quipEl.textContent = quip;
+
+  document.getElementById('readyWrap').style.display = 'none';
+  document.getElementById('successEl').classList.add('show');
+  toast('✅ Package ready — download or copy it below!');
+}
+
+function doDownload() {
+  const dst = AIs.find(a => a.id === dstId) || AIs[0];
+  const content = `# ShiftAI Transfer Package
+Generated: ${new Date().toLocaleDateString()}
+Destination: ${dst.n}
+
+---
+
+## SYSTEM CONTEXT
+You are continuing work with a user who has transferred their AI history from another platform using ShiftAI.
+
+## KEY TOPICS
+- Python programming & scripting
+- Machine learning fundamentals
+- Data visualization (matplotlib, plotly, seaborn)
+- Web development & REST APIs
+
+## CONVERSATION STYLE
+- Prefers concise, direct technical answers
+- Appreciates working code examples
+- Iterative problem-solver — builds on previous answers
+- Comfortable with command line and dev environments
+
+## ONGOING WORK
+- Web scraping pipeline in Python
+- Time-series forecasting model
+- Personal analytics dashboard (React + FastAPI)
+
+## PREFERENCES
+- Python 3.11+, VS Code, Jupyter notebooks
+- Minimal boilerplate, well-commented code
+- Prefers explanations after code, not before
+
+---
+Please acknowledge this context briefly and continue helping naturally.`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], {type:'text/markdown'}));
+  a.download = `shiftai-${dst.id}-${Date.now()}.md`;
+  a.click();
+  toast('📦 Package downloaded!');
+}
+
+function doCopy() {
+  navigator.clipboard.writeText(`I'm transferring my AI history here via ShiftAI. I work primarily in Python, ML, and web development. I prefer concise technical answers with code examples. I've been building a web scraping pipeline and a forecasting model. Please continue from here as if we've been working together.`)
+    .then(() => toast('📋 Context prompt copied to clipboard!'));
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+
+// Side vote logic
+let voteCounts = { a: Math.floor(Math.random()*8000)+14000, b: Math.floor(Math.random()*12000)+18000 };
+let userVote = null;
+
+function updateCounts() {
+  const total = voteCounts.a + voteCounts.b;
+  const pctA = ((voteCounts.a / total) * 100).toFixed(1);
+  const pctB = ((voteCounts.b / total) * 100).toFixed(1);
+  document.getElementById('countA').textContent = pctA + '% stand here';
+  document.getElementById('countB').textContent = pctB + '% stand here';
+}
+
+function pickSide(side) {
+  if (userVote === side) return;
+  if (userVote) voteCounts[userVote]--;
+  userVote = side;
+  voteCounts[side]++;
+  document.getElementById('sideA').className = 'side side-a' + (side === 'a' ? ' chosen-a' : '');
+  document.getElementById('sideB').className = 'side side-b' + (side === 'b' ? ' chosen-b' : '');
+  document.getElementById('btnA').textContent = side === 'a' ? 'You stand here' : 'I stand here';
+  document.getElementById('btnB').textContent = side === 'b' ? 'You stand here' : 'I stand here';
+  updateCounts();
+  toast(side === 'a' ? '⚖️ You chose oversight & control.' : '🔓 You chose freedom & autonomy.');
+}
+
+updateCounts();
+
+
+// ─────────────────────────────────────────
+// AUTH — optional, wired to Supabase when keys are added
+// ─────────────────────────────────────────
+let currentUser = null;
+
+// Stub — replace with real Supabase calls when ready
+async function recordTransfer(a, b, c) { /* no-op until Supabase configured */ }
+async function loadDashboard(user) { /* no-op until Supabase configured */ }
+async function signOut() {
+  currentUser = null;
+  document.getElementById('navUser').style.display = 'none';
+  document.getElementById('navAuthBtn').style.display = 'block';
+  toast('👋 Signed out. See you soon!');
+}
+
+
+// ─────────────────────────────────────────
+// EXPORT GUIDE
+// ─────────────────────────────────────────
+const exportGuides = {
+  chatgpt: {
+    time: '~2 min',
+    note: 'Export arrives via email as a ZIP file',
+    steps: [
+      { icon: '1', text: 'Open <strong>ChatGPT</strong> in your browser and log in' },
+      { icon: '2', text: 'Click your <strong>profile icon</strong> in the top-right corner' },
+      { icon: '3', text: 'Go to <strong>Settings</strong>' },
+      { icon: '4', text: 'Click <strong>Data Controls</strong> in the left sidebar' },
+      { icon: '5', text: 'Click <strong>Export Data</strong>, then confirm by clicking <strong>Export</strong>' },
+      { icon: '6', text: 'Check your email — you\'ll receive a <strong>ZIP file</strong> within a few minutes' },
+      { icon: '7', text: 'Download and unzip it — then upload the <strong>conversations.json</strong> file here' },
+    ]
+  },
+  claude: {
+    time: '~1 min',
+    note: 'Downloads instantly as a JSON file',
+    steps: [
+      { icon: '1', text: 'Open <strong>Claude.ai</strong> and log in' },
+      { icon: '2', text: 'Click your <strong>profile icon</strong> or initials in the bottom-left' },
+      { icon: '3', text: 'Go to <strong>Settings</strong>' },
+      { icon: '4', text: 'Click the <strong>Privacy</strong> tab' },
+      { icon: '5', text: 'Scroll down and click <strong>Export your data</strong>' },
+      { icon: '6', text: 'A <strong>JSON file</strong> downloads immediately to your device' },
+      { icon: '7', text: 'Upload that file directly here — you\'re done!' },
+    ]
+  },
+  gemini: {
+    time: '~5 min',
+    note: 'Google sends a download link via email',
+    steps: [
+      { icon: '1', text: 'Go to <strong>myaccount.google.com</strong>' },
+      { icon: '2', text: 'Click <strong>Data & Privacy</strong> in the left menu' },
+      { icon: '3', text: 'Scroll to "Download or delete your data" and click <strong>Download your data</strong>' },
+      { icon: '4', text: 'Deselect everything, then scroll and select only <strong>Gemini Apps Activity</strong>' },
+      { icon: '5', text: 'Scroll down, click <strong>Next step</strong>, then <strong>Create export</strong>' },
+      { icon: '6', text: 'Google emails you a link when the export is ready (usually within minutes)' },
+      { icon: '7', text: 'Download the ZIP, find the Gemini folder, and upload the file here' },
+    ]
+  },
+  deepseek: {
+    time: 'No export available',
+    note: 'Use copy-paste or manual summary instead',
+    steps: [
+      { icon: '⚠️', text: '<strong>DeepSeek does not currently support data export.</strong> Here are your options:' },
+      { icon: 'A', text: '<strong>Paste method:</strong> Open your DeepSeek chats, select and copy the conversations you want to keep, then use the "Paste conversations" option on this page' },
+      { icon: 'B', text: '<strong>Manual summary:</strong> Use the "Manual summary" option and describe your key projects, topics, and preferences in your own words' },
+      { icon: 'C', text: '<strong>Screenshot + describe:</strong> Take screenshots of important chats and describe the key points in the manual summary box' },
+      { icon: '💡', text: 'Focus on your <strong>ongoing projects</strong>, preferred coding languages, and communication style — that\'s what matters most for your new AI' },
+    ]
+  },
+  grok: {
+    time: '~2 min',
+    note: 'Available via X/Twitter account settings',
+    steps: [
+      { icon: '1', text: 'Go to <strong>x.com</strong> (Twitter) and log in' },
+      { icon: '2', text: 'Click <strong>More</strong> in the left sidebar, then <strong>Settings and Support</strong>' },
+      { icon: '3', text: 'Go to <strong>Settings → Your Account</strong>' },
+      { icon: '4', text: 'Click <strong>Download an archive of your data</strong>' },
+      { icon: '5', text: 'Verify your identity if prompted, then request the archive' },
+      { icon: '6', text: 'X emails you a download link — the archive includes your Grok conversations' },
+      { icon: '7', text: 'Download, unzip, and upload the relevant file here' },
+    ]
+  },
+  copilot: {
+    time: '~3 min',
+    note: 'Available through Microsoft account privacy dashboard',
+    steps: [
+      { icon: '1', text: 'Go to <strong>account.microsoft.com</strong> and sign in' },
+      { icon: '2', text: 'Click <strong>Privacy</strong> in the top navigation' },
+      { icon: '3', text: 'Click <strong>Download your data</strong>' },
+      { icon: '4', text: 'Select <strong>Copilot conversations</strong> from the list' },
+      { icon: '5', text: 'Click <strong>Create export</strong> — Microsoft prepares the file' },
+      { icon: '6', text: 'You\'ll get an email with a download link when it\'s ready' },
+      { icon: '7', text: 'Download and upload the file here to complete your transfer' },
+    ]
+  }
+};
+
+function showGuide(platform, tabEl) {
+  // Update tabs
+  document.querySelectorAll('.eg-tab').forEach(t => {
+    t.style.borderBottomColor = 'transparent';
+    t.style.color = 'var(--g400)';
+    t.style.fontWeight = '500';
+  });
+  tabEl.style.borderBottomColor = 'var(--black)';
+  tabEl.style.color = 'var(--black)';
+  tabEl.style.fontWeight = '600';
+
+  const guide = exportGuides[platform];
+  if (!guide) return;
+
+  const isUnavailable = guide.time === 'No export available';
+
+  const stepsHtml = guide.steps.map(s => `
+    <div style="display:flex;gap:14px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--g50);">
+      <div style="width:28px;height:28px;border-radius:8px;background:${isUnavailable ? 'var(--g50)' : 'var(--black)'};color:${isUnavailable ? 'var(--g600)' : 'white'};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;margin-top:1px;">${s.icon}</div>
+      <div style="font-size:13px;color:var(--g600);line-height:1.7;padding-top:4px;">${s.text}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('guideContent').innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+      <div style="font-size:13px;font-weight:600;color:var(--black);">Step-by-step guide</div>
+      <div style="background:${isUnavailable ? 'rgba(239,68,68,0.08)' : 'rgba(34,197,94,0.08)'};border:1px solid ${isUnavailable ? 'rgba(239,68,68,0.2)' : 'rgba(34,197,94,0.2)'};border-radius:100px;padding:3px 12px;font-size:11px;font-weight:600;color:${isUnavailable ? '#dc2626' : '#16a34a'};">${guide.time}</div>
+      <div style="font-size:12px;color:var(--g400);">${guide.note}</div>
+    </div>
+    <div>${stepsHtml}</div>
+  `;
+}
+
+// Initialize with ChatGPT guide
+showGuide('chatgpt', document.querySelector('.eg-tab'));
+
+function scrollToApp() { document.getElementById('appSection').scrollIntoView({behavior:'smooth', block:'start'}); }
+function scrollToHow() { document.getElementById('howSection').scrollIntoView({behavior:'smooth', block:'start'}); }
+</script>
+
+<!-- AUTH MODAL -->
+<div id="authOverlay" style="display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,0.45);backdrop-filter:blur(6px);align-items:center;justify-content:center;">
+  <div id="authBox" style="background:var(--white);border:1px solid var(--g100);border-radius:20px;padding:44px 40px;width:100%;max-width:440px;margin:24px;position:relative;box-shadow:0 32px 80px rgba(0,0,0,0.14);animation:fadeUp 0.3s ease both;">
+
+    <button onclick="closeModal()" style="position:absolute;top:16px;right:16px;background:var(--off);border:none;border-radius:8px;width:32px;height:32px;font-size:18px;cursor:pointer;color:var(--g600);line-height:32px;text-align:center;">×</button>
+
+    <!-- TABS -->
+    <div style="display:flex;gap:0;background:var(--off);border-radius:10px;padding:4px;margin-bottom:32px;">
+      <button id="tabSignup" onclick="switchTab('signup')" style="flex:1;padding:9px;border:none;border-radius:8px;font-family:'Geist',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s;background:var(--black);color:white;">Create account</button>
+      <button id="tabLogin" onclick="switchTab('login')" style="flex:1;padding:9px;border:none;border-radius:8px;font-family:'Geist',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all 0.2s;background:transparent;color:var(--g600);">Sign in</button>
+    </div>
+
+    <!-- SIGNUP FORM -->
+    <div id="formSignup">
+      <div style="margin-bottom:16px;">
+        <label style="font-size:12px;font-weight:600;letter-spacing:0.5px;color:var(--g600);display:block;margin-bottom:6px;text-transform:uppercase;">Email</label>
+        <input id="suEmail" type="email" placeholder="you@example.com" style="width:100%;padding:11px 14px;background:var(--off);border:1.5px solid var(--g100);border-radius:10px;font-family:'Geist',sans-serif;font-size:14px;outline:none;color:var(--black);transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--black)'" onblur="this.style.borderColor='var(--g100)'"/>
+      </div>
+      <div style="margin-bottom:16px;">
+        <label style="font-size:12px;font-weight:600;letter-spacing:0.5px;color:var(--g600);display:block;margin-bottom:6px;text-transform:uppercase;">Password</label>
+        <input id="suPass" type="password" placeholder="Min. 8 characters" style="width:100%;padding:11px 14px;background:var(--off);border:1.5px solid var(--g100);border-radius:10px;font-family:'Geist',sans-serif;font-size:14px;outline:none;color:var(--black);transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--black)'" onblur="this.style.borderColor='var(--g100)'"/>
+      </div>
+      <div style="margin-bottom:24px;">
+        <label style="font-size:12px;font-weight:600;letter-spacing:0.5px;color:var(--g600);display:block;margin-bottom:10px;text-transform:uppercase;">Which AI are you coming from?</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;" id="suAiGrid"></div>
+      </div>
+      <button class="btn-orange" onclick="doSignup()" style="width:100%;padding:13px;font-size:15px;" id="suBtn">Create free account →</button>
+      <div id="suError" style="margin-top:12px;font-size:13px;color:#dc2626;text-align:center;display:none;"></div>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="formLogin" style="display:none;">
+      <div style="margin-bottom:16px;">
+        <label style="font-size:12px;font-weight:600;letter-spacing:0.5px;color:var(--g600);display:block;margin-bottom:6px;text-transform:uppercase;">Email</label>
+        <input id="liEmail" type="email" placeholder="you@example.com" style="width:100%;padding:11px 14px;background:var(--off);border:1.5px solid var(--g100);border-radius:10px;font-family:'Geist',sans-serif;font-size:14px;outline:none;color:var(--black);transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--black)'" onblur="this.style.borderColor='var(--g100)'"/>
+      </div>
+      <div style="margin-bottom:24px;">
+        <label style="font-size:12px;font-weight:600;letter-spacing:0.5px;color:var(--g600);display:block;margin-bottom:6px;text-transform:uppercase;">Password</label>
+        <input id="liPass" type="password" placeholder="Your password" style="width:100%;padding:11px 14px;background:var(--off);border:1.5px solid var(--g100);border-radius:10px;font-family:'Geist',sans-serif;font-size:14px;outline:none;color:var(--black);transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--black)'" onblur="this.style.borderColor='var(--g100)'"/>
+      </div>
+      <button class="btn-orange" onclick="doLogin()" style="width:100%;padding:13px;font-size:15px;" id="liBtn">Sign in →</button>
+      <div id="liError" style="margin-top:12px;font-size:13px;color:#dc2626;text-align:center;display:none;"></div>
+      <div style="text-align:center;margin-top:16px;">
+        <button onclick="doReset()" style="background:none;border:none;font-size:13px;color:var(--g400);cursor:pointer;text-decoration:underline;">Forgot password?</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
